@@ -19,17 +19,19 @@ const t = useTranslations(locale);
     <a href={localizePath('/', locale)} class="text-lg font-bold tracking-tight">
       {t('site.name')}
     </a>
-    <nav aria-label={t('a11y.mainNav')} class="grow">
+    <nav aria-label={t('a11y.mainNav')} class="order-last basis-full sm:order-none sm:basis-auto sm:grow">
       <ul class="flex flex-wrap gap-x-5 gap-y-2">
         {
           navigation.map(({ path, label }) => {
             const href = localizePath(path, locale);
+            const isSection = path !== '/' && Astro.url.pathname.startsWith(href);
+            const current = href === Astro.url.pathname ? 'page' : isSection ? 'true' : undefined;
             return (
               <li>
                 <a
                   href={href}
-                  aria-current={href === Astro.url.pathname ? 'page' : undefined}
-                  class="text-muted hover:text-accent aria-[current=page]:text-ink"
+                  aria-current={current}
+                  class="text-muted hover:text-accent aria-[current]:text-ink"
                 >
                   {t(label)}
                 </a>

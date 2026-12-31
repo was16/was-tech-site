@@ -1,0 +1,8 @@
+---
+import { getProjectPaths } from '../../../lib/projects.ts';
+import ProjectView from '../../../views/ProjectView.astro';
+
+export const getStaticPaths = getProjectPaths;
+---
+
+<ProjectView locale="pt" slug={Astro.params.slug} />

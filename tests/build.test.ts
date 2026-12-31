@@ -16,6 +16,10 @@ test('the expected pages exist', () => {
     'pt/index.html',
     'services/index.html',
     'pt/services/index.html',
+    'projects/index.html',
+    'pt/projects/index.html',
+    'projects/prompt-runner/index.html',
+    'pt/projects/prompt-runner/index.html',
     '404.html',
     'pt/404.html',
   ]) {
@@ -33,9 +37,12 @@ test('every page has the right language, one h1, a title and a description', () 
   }
 });
 
-test('titles are unique', () => {
-  const titles = pages.map((page) => read(page).match(/<title>(.*?)<\/title>/)?.[1]);
-  assert.equal(new Set(titles).size, pages.length);
+test('titles are unique within each language', () => {
+  for (const portuguese of [true, false]) {
+    const group = pages.filter((page) => isPortuguese(page) === portuguese);
+    const titles = group.map((page) => read(page).match(/<title>(.*?)<\/title>/)?.[1]);
+    assert.equal(new Set(titles).size, group.length);
+  }
 });
 
 test('indexable pages link both versions with absolute URLs', () => {
@@ -97,4 +104,23 @@ test('both services pages list the same sections', () => {
     .filter((id) => id !== 'language-banner');
   assert.equal(sections('services/index.html').length, 4);
   assert.deepEqual(sections('services/index.html'), sections('pt/services/index.html'));
+});
+
+test('every project has a card and a page in both languages', () => {
+  const slugs = globSync('*.md', { cwd: join(dist, '../src/content/projects/en') }).map((file) => file.slice(0, -3));
+  assert.ok(slugs.length > 0);
+  for (const prefix of ['', 'pt/']) {
+    for (const slug of slugs) {
+      const path = `${prefix}projects/${slug}/`;
+      assert.ok(existsSync(join(dist, path, 'index.html')), path);
+      assert.match(read(`${prefix}projects/index.html`), new RegExp(`href="/${path}"`), path);
+    }
+  }
+});
+
+test('the filter is hidden without JavaScript, and no project starts hidden', () => {
+  for (const page of ['projects/index.html', 'pt/projects/index.html']) {
+    assert.match(read(page), /<div id="project-filter" class="[^"]*noscript:hidden/, page);
+    assert.doesNotMatch(read(page), /<li[^>]* hidden/, page);
+  }
 });

@@ -1,13 +1,13 @@
 ---
-import { Image } from 'astro:assets';
-import dashboard from '../assets/projects/sales-goals-bi.png';
 import ContactCta from '../components/ContactCta.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import StackList from '../components/StackList.astro';
 import { upworkUrl } from '../i18n/company.ts';
 import type { Locale } from '../i18n/config.ts';
 import { localizePath } from '../i18n/paths.ts';
 import { useTranslations } from '../i18n/ui.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProjects } from '../lib/projects.ts';
 import { getServices } from '../lib/services.ts';
 
 interface Props {
@@ -18,6 +18,7 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 const servicesPath = localizePath('/services/', locale);
 const services = (await getServices(locale)).slice(0, 3);
+const projects = (await getProjects(locale)).filter(({ featured }) => featured).slice(0, 3);
 ---
 
 <BaseLayout locale={locale} title={t('home.title')} description={t('home.description')}>
@@ -30,18 +31,24 @@ const services = (await getServices(locale)).slice(0, 3);
       <a href={upworkUrl} class="button button-primary">{t('home.upwork')}</a>
       <a href={servicesPath} class="button">{t('home.seeServices')}</a>
     </div>
-    <figure class="mt-14 sm:mt-20">
-      <Image
-        src={dashboard}
-        alt={t('home.imageAlt')}
-        widths={[480, 768, 1104, 1424]}
-        sizes="(min-width: 72rem) 69rem, 100vw"
-        loading="eager"
-        fetchpriority="high"
-        class="w-full rounded-lg border border-line"
-      />
-      <figcaption class="mt-3 text-sm text-muted">{t('home.imageCaption')}</figcaption>
-    </figure>
+  </section>
+
+  <section class="page-width pt-16 sm:pt-20">
+    <h2 class="text-3xl font-semibold tracking-tight">{t('home.projectsHeading')}</h2>
+    <ul class="mt-8 grid gap-6 md:grid-cols-2">
+      {
+        projects.map((project, index) => (
+          <li class:list={[index === 0 && 'md:col-span-2']}>
+            <ProjectCard project={project} locale={locale} wide={index === 0} eager={index === 0} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-8">
+      <a href={localizePath('/projects/', locale)} class="font-medium text-accent underline">
+        {t('home.allProjects')}
+      </a>
+    </p>
   </section>
 
   <section class="page-width py-20 sm:py-28">
