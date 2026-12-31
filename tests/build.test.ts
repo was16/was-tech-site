@@ -11,7 +11,14 @@ const isErrorPage = (page: string) => page.endsWith('404.html');
 const isPortuguese = (page: string) => /^pt[\\/]/.test(page);
 
 test('the expected pages exist', () => {
-  for (const page of ['index.html', 'pt/index.html', '404.html', 'pt/404.html']) {
+  for (const page of [
+    'index.html',
+    'pt/index.html',
+    'services/index.html',
+    'pt/services/index.html',
+    '404.html',
+    'pt/404.html',
+  ]) {
     assert.ok(existsSync(join(dist, page)), page);
   }
 });
@@ -67,4 +74,27 @@ test('the banner is on English pages only and hidden by default', () => {
     if (isPortuguese(page)) assert.equal(banner, undefined, page);
     else assert.match(banner ?? '', / hidden/, page);
   }
+});
+
+test('no page shows a TODO', () => {
+  for (const page of pages) assert.doesNotMatch(read(page), /TODO/, page);
+});
+
+test('home shows three services that link to their section', () => {
+  for (const [home, services] of [
+    ['index.html', 'services/index.html'],
+    ['pt/index.html', 'pt/services/index.html'],
+  ] as const) {
+    const path = `/${services.replace('index.html', '')}`;
+    const slugs = [...read(home).matchAll(new RegExp(`href="${path}#([^"]+)"`, 'g'))].map(([, slug]) => slug);
+    assert.equal(slugs.length, 3, home);
+    for (const slug of slugs) assert.match(read(services), new RegExp(`id="${slug}"`), slug);
+  }
+});
+
+test('both services pages list the same sections', () => {
+  const sections = (page: string) => [...read(page).matchAll(/<section id="([^"]+)"/g)].map(([, id]) => id)
+    .filter((id) => id !== 'language-banner');
+  assert.equal(sections('services/index.html').length, 4);
+  assert.deepEqual(sections('services/index.html'), sections('pt/services/index.html'));
 });

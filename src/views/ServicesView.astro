@@ -1,0 +1,51 @@
+---
+import ContactCta from '../components/ContactCta.astro';
+import StackList from '../components/StackList.astro';
+import type { Locale } from '../i18n/config.ts';
+import { useTranslations } from '../i18n/ui.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getServices } from '../lib/services.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const services = await getServices(locale);
+---
+
+<BaseLayout locale={locale} title={t('services.title')} description={t('services.description')}>
+  <div class="page-width pt-16 pb-12 sm:pt-24">
+    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{t('services.heading')}</h1>
+    <p class="mt-5 max-w-2xl text-lg text-muted">{t('services.description')}</p>
+  </div>
+
+  {
+    services.map(({ slug, title, summary, deliverables, stack, Content }) => (
+      <section id={slug} class="border-t border-line">
+        <div class="page-width grid gap-x-16 gap-y-8 py-14 md:grid-cols-2 sm:py-20">
+          <div>
+            <h2 class="text-3xl font-semibold tracking-tight">{title}</h2>
+            <p class="mt-3 text-lg">{summary}</p>
+            <div class="mt-6 space-y-4 text-muted">
+              <Content />
+            </div>
+          </div>
+          <div>
+            <h3 class="font-semibold">{t('services.deliverables')}</h3>
+            <ul class="mt-3 list-disc space-y-2 pl-5 marker:text-accent">
+              {deliverables.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <h3 class="mt-8 mb-3 font-semibold">{t('services.stack')}</h3>
+            <StackList stack={stack} />
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <ContactCta locale={locale} />
+</BaseLayout>
