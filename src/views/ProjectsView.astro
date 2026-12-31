@@ -1,0 +1,87 @@
+---
+import ContactCta from '../components/ContactCta.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import type { Locale } from '../i18n/config.ts';
+import { useTranslations } from '../i18n/ui.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { listTechnologies } from '../lib/filter.ts';
+import { getProjects } from '../lib/projects.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const projects = await getProjects(locale);
+const technologies = listTechnologies(projects.map(({ stack }) => stack));
+---
+
+<BaseLayout locale={locale} title={t('projects.title')} description={t('projects.description')}>
+  <div class="page-width pt-16 pb-20 sm:pt-24 sm:pb-28">
+    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{t('projects.heading')}</h1>
+    <p class="mt-5 max-w-2xl text-lg text-muted">{t('projects.description')}</p>
+
+    <div id="project-filter" class="mt-10 noscript:hidden">
+      <h2 id="filter-label" class="text-sm font-medium">{t('projects.filterLabel')}</h2>
+      <div role="group" aria-labelledby="filter-label" class="mt-3 flex flex-wrap gap-2">
+        {
+          ['', ...technologies].map((name) => (
+            <button
+              type="button"
+              data-technology={name}
+              aria-pressed={name === '' ? 'true' : 'false'}
+              class="cursor-pointer rounded border border-line px-3 py-1.5 font-mono text-xs hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
+            >
+              {name || t('projects.filterAll')}
+            </button>
+          ))
+        }
+      </div>
+      <p
+        role="status"
+        data-one={t('projects.countOne')}
+        data-other={t('projects.countOther')}
+        class="mt-4 min-h-5 text-sm text-muted"
+      >
+      </p>
+    </div>
+
+    <h2 class="sr-only">{t('projects.listHeading')}</h2>
+    <ul class="mt-8 grid gap-6 md:grid-cols-2">
+      {
+        projects.map((project, index) => (
+          <li data-stack={JSON.stringify(project.stack)}>
+            <ProjectCard project={project} locale={locale} eager={index < 2} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <ContactCta locale={locale} />
+</BaseLayout>
+
+<script>
+  import { matchesTechnology } from '../lib/filter.ts';
+
+  const filter = document.getElementById('project-filter');
+  if (filter) {
+    const buttons = [...filter.querySelectorAll('button')];
+    const items = [...document.querySelectorAll<HTMLElement>('[data-stack]')];
+    const status = filter.querySelector<HTMLElement>('[role=status]')!;
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const selected = button.dataset.technology ?? '';
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+        for (const item of items) {
+          item.hidden = !matchesTechnology(JSON.parse(item.dataset.stack ?? '[]'), selected);
+        }
+        const count = items.filter((item) => !item.hidden).length;
+        const template = count === 1 ? status.dataset.one : status.dataset.other;
+        status.textContent = (template ?? '').replace('{count}', String(count));
+      });
+    }
+  }
+</script>

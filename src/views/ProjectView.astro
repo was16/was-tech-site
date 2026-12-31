@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import ContactCta from '../components/ContactCta.astro';
+import ProjectStatus from '../components/ProjectStatus.astro';
+import StackList from '../components/StackList.astro';
+import { htmlLang, type Locale } from '../i18n/config.ts';
+import { localizePath } from '../i18n/paths.ts';
+import { useTranslations } from '../i18n/ui.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProjects } from '../lib/projects.ts';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const t = useTranslations(locale);
+const project = (await getProjects(locale)).find((candidate) => candidate.slug === slug);
+if (!project) throw new Error(`Unknown project "${slug}".`);
+
+const { title, summary, stack, repo, demo, cover, coverAlt, status, text, textLocale } = project;
+const { Content } = await render(text);
+const lang = textLocale === locale ? undefined : htmlLang[textLocale];
+---
+
+<BaseLayout locale={locale} title={`${title} | ${t('site.name')}`} description={summary}>
+  <article class="page-width pt-12 pb-20 sm:pt-16 sm:pb-28">
+    <a href={localizePath('/projects/', locale)} class="text-muted underline hover:text-accent">
+      {t('projects.back')}
+    </a>
+    <div class="mt-8">
+      <ProjectStatus status={status} locale={locale} />
+    </div>
+    <h1 class="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
+    <p class="mt-5 max-w-3xl text-lg text-muted" lang={lang}>{summary}</p>
+    {
+      lang && (
+        <p class="mt-6 max-w-3xl rounded border border-line bg-raised px-4 py-3">
+          {t('projects.notTranslated')}
+        </p>
+      )
+    }
+    {
+      (repo || demo) && (
+        <div class="mt-8 flex flex-wrap gap-3">
+          {demo && (
+            <a href={demo} class="button button-primary">
+              {t('projects.demo')}
+            </a>
+          )}
+          {repo && (
+            <a href={repo} class:list={['button', !demo && 'button-primary']}>
+              {t('projects.repo')}
+            </a>
+          )}
+        </div>
+      )
+    }
+    {
+      cover && (
+        <figure class="mt-12">
+          <Image
+            src={cover}
+            alt={coverAlt ?? ''}
+            lang={lang}
+            widths={[480, 768, 944, 1424].filter((width) => width <= cover.width)}
+            sizes={`(min-width: ${cover.width}px) min(${cover.width}px, 69rem), 100vw`}
+            loading="eager"
+            fetchpriority="high"
+            class="max-w-full rounded-lg border border-line"
+          />
+          <figcaption class="mt-3 text-sm text-muted">{t('projects.demoData')}</figcaption>
+        </figure>
+      )
+    }
+    <div class="mt-14 grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div class="prose" lang={lang}>
+        <Content />
+      </div>
+      <div>
+        <h2 class="mb-3 font-semibold">{t('services.stack')}</h2>
+        <StackList stack={stack} />
+      </div>
+    </div>
+  </article>
+
+  <ContactCta locale={locale} />
+</BaseLayout>

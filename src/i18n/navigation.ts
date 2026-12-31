@@ -4,4 +4,5 @@ import type { UIKey } from './ui.ts';
 export const navigation: { path: string; label: UIKey }[] = [
   { path: '/', label: 'nav.home' },
   { path: '/services/', label: 'nav.services' },
+  { path: '/projects/', label: 'nav.projects' },
 ];

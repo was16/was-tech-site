@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import { htmlLang, type Locale } from '../i18n/config.ts';
+import { localizePath } from '../i18n/paths.ts';
+import type { Project } from '../lib/projects.ts';
+import ProjectStatus from './ProjectStatus.astro';
+import StackList from './StackList.astro';
+
+interface Props {
+  project: Project;
+  locale: Locale;
+  /** Image beside the text on wide screens. */
+  wide?: boolean;
+  /** For an image visible when the page opens. */
+  eager?: boolean;
+}
+
+const { project, locale, wide = false, eager = false } = Astro.props;
+const { slug, title, summary, stack, cover, coverAlt, status, textLocale } = project;
+const lang = textLocale === locale ? undefined : htmlLang[textLocale];
+---
+
+<article
+  class:list={[
+    'relative flex h-full flex-col overflow-hidden rounded-lg border border-line hover:border-accent',
+    wide && 'md:grid md:grid-cols-[3fr_2fr]',
+  ]}
+>
+  {
+    cover && (
+      <Image
+        src={cover}
+        alt={coverAlt ?? ''}
+        lang={lang}
+        widths={[400, 700, 944]}
+        sizes={wide ? '(min-width: 48rem) 42rem, 100vw' : '(min-width: 48rem) 34rem, 100vw'}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        class:list={[
+          'aspect-[16/10] w-full border-b border-line object-cover object-top',
+          wide && 'md:h-full md:border-r md:border-b-0',
+        ]}
+      />
+    )
+  }
+  <div class:list={['flex grow flex-col p-6', wide && 'md:justify-center md:p-8']}>
+    <ProjectStatus status={status} locale={locale} />
+    <h3 class="mt-2 text-xl font-semibold">
+      <a href={localizePath(`/projects/${slug}/`, locale)} class="after:absolute after:inset-0">
+        {title}
+      </a>
+    </h3>
+    <p class:list={['mt-2 mb-6 text-muted', !wide && 'grow']} lang={lang}>{summary}</p>
+    <StackList stack={stack} />
+  </div>
+</article>
