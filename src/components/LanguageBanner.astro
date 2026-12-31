@@ -1,0 +1,55 @@
+---
+import { htmlLang } from '../i18n/config.ts';
+import { portugueseBanner } from '../i18n/ui.ts';
+
+interface Props {
+  portuguesePath: string;
+}
+
+const { portuguesePath } = Astro.props;
+---
+
+<section
+  id="language-banner"
+  lang={htmlLang.pt}
+  aria-label={portugueseBanner.label}
+  hidden
+  class="sticky bottom-0 border-t border-line bg-raised"
+>
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+    <p class="grow">{portugueseBanner.message}</p>
+    <div class="flex gap-3">
+      <a
+        href={portuguesePath}
+        hreflang={htmlLang.pt}
+        data-set-locale="pt"
+        class="rounded bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:underline"
+      >
+        {portugueseBanner.accept}
+      </a>
+      <button
+        type="button"
+        data-set-locale="en"
+        class="cursor-pointer rounded px-3 py-2 text-sm font-medium hover:underline"
+      >
+        {portugueseBanner.dismiss}
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { readPreference, shouldSuggestPortuguese } from '../i18n/preference.ts';
+
+  const banner = document.getElementById('language-banner');
+  if (banner) {
+    banner.hidden = !shouldSuggestPortuguese({
+      pageLocale: 'en',
+      stored: readPreference(),
+      browserLanguage: navigator.languages[0] ?? navigator.language,
+    });
+    banner.querySelector('button')?.addEventListener('click', () => {
+      banner.hidden = true;
+    });
+  }
+</script>

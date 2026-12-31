@@ -1,0 +1,28 @@
+---
+import type { Locale } from '../i18n/config.ts';
+import { localizePath } from '../i18n/paths.ts';
+import { useTranslations } from '../i18n/ui.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t('notFound.title')}
+  description={t('notFound.description')}
+  noindex
+>
+  <h1 class="text-4xl font-bold tracking-tight">{t('notFound.heading')}</h1>
+  <p class="mt-6 text-lg text-muted">{t('notFound.description')}</p>
+  <p class="mt-8">
+    <a href={localizePath('/', locale)} class="font-medium text-accent underline">
+      {t('notFound.backHome')}
+    </a>
+  </p>
+</BaseLayout>

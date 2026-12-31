@@ -1,0 +1,31 @@
+import { rename, rmdir } from 'node:fs/promises';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'astro/config';
+
+/**
+ * Cloudflare Pages serves the closest `404.html` up the directory tree, but Astro
+ * only writes that file name for the root 404. Move the Portuguese page to match.
+ */
+const localized404 = {
+  name: 'localized-404',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      await rename(new URL('pt/404/index.html', dir), new URL('pt/404.html', dir));
+      await rmdir(new URL('pt/404/', dir));
+    },
+  },
+};
+
+export default defineConfig({
+  // Used for canonical and hreflang URLs. Update when a custom domain is bought.
+  site: 'https://was-tech-site.pages.dev',
+  output: 'static',
+  trailingSlash: 'always',
+  i18n: {
+    locales: ['en', 'pt'],
+    defaultLocale: 'en',
+    routing: { prefixDefaultLocale: false },
+  },
+  integrations: [localized404],
+  vite: { plugins: [tailwindcss()] },
+});

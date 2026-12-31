@@ -1,0 +1,36 @@
+---
+import { htmlLang, otherLocale, type Locale } from '../i18n/config.ts';
+import { useTranslations } from '../i18n/ui.ts';
+
+interface Props {
+  locale: Locale;
+  alternatePath: string;
+}
+
+const { locale, alternatePath } = Astro.props;
+const target = otherLocale(locale);
+const label = useTranslations(target)('language.name');
+---
+
+<a
+  href={alternatePath}
+  hreflang={htmlLang[target]}
+  lang={htmlLang[target]}
+  data-set-locale={target}
+  class="rounded border border-line px-3 py-1.5 text-sm font-medium hover:border-accent hover:text-accent"
+>
+  {label}
+</a>
+
+<script>
+  import { isLocale } from '../i18n/config.ts';
+  import { savePreference } from '../i18n/preference.ts';
+
+  // Covers this switch and the buttons in the language banner.
+  for (const element of document.querySelectorAll<HTMLElement>('[data-set-locale]')) {
+    element.addEventListener('click', () => {
+      const { setLocale } = element.dataset;
+      if (isLocale(setLocale)) savePreference(setLocale);
+    });
+  }
+</script>
