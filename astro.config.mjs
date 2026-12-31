@@ -1,4 +1,5 @@
 import { rename, rmdir } from 'node:fs/promises';
+import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
 
@@ -45,6 +46,12 @@ export default defineConfig({
       fallbacks: ['monospace'],
     },
   ],
-  integrations: [localized404],
+  integrations: [
+    localized404,
+    sitemap({
+      filter: (page) => !page.includes('/404'),
+      i18n: { defaultLocale: 'en', locales: { en: 'en', pt: 'pt-BR' } },
+    }),
+  ],
   vite: { plugins: [tailwindcss()] },
 });

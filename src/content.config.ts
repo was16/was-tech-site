@@ -57,4 +57,28 @@ const projectsPt = defineCollection({
   }),
 });
 
-export const collections = { services, servicesPt, projects, projectsPt };
+/** Longer page texts, one file per language: `en/about.md`, `pt/about.md`. */
+const pages = defineCollection({
+  loader: glob({ base: './src/content/pages', pattern: '{en,pt}/*.md' }),
+  schema: z.strictObject({ title: z.string(), description: z.string() }),
+});
+
+/** Same for both languages. The About page hides the section while this is empty. */
+const certifications = defineCollection({
+  loader: glob({ base: './src/content/certifications', pattern: '*.md' }),
+  schema: z.strictObject({
+    name: z.string(),
+    issuer: z.string(),
+    date: z.date(),
+    verifyUrl: z.url(),
+  }),
+});
+
+export const collections = {
+  services,
+  servicesPt,
+  projects,
+  projectsPt,
+  pages,
+  certifications,
+};
