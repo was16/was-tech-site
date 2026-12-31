@@ -1,0 +1,70 @@
+// Checks the generated site: run `npm run build` first.
+import assert from 'node:assert/strict';
+import { existsSync, globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const dist = join(import.meta.dirname, '..', 'dist');
+const read = (file: string) => readFileSync(join(dist, file), 'utf8');
+const pages = globSync('**/*.html', { cwd: dist });
+const isErrorPage = (page: string) => page.endsWith('404.html');
+const isPortuguese = (page: string) => /^pt[\\/]/.test(page);
+
+test('the expected pages exist', () => {
+  for (const page of ['index.html', 'pt/index.html', '404.html', 'pt/404.html']) {
+    assert.ok(existsSync(join(dist, page)), page);
+  }
+});
+
+test('every page has the right language, one h1, a title and a description', () => {
+  for (const page of pages) {
+    const html = read(page);
+    assert.match(html, isPortuguese(page) ? /<html lang="pt-BR"/ : /<html lang="en"/, page);
+    assert.equal(html.match(/<h1[\s>]/g)?.length, 1, page);
+    assert.match(html, /<title>[^<]+<\/title>/, page);
+    assert.match(html, /<meta name="description" content="[^"]+"/, page);
+  }
+});
+
+test('titles are unique', () => {
+  const titles = pages.map((page) => read(page).match(/<title>(.*?)<\/title>/)?.[1]);
+  assert.equal(new Set(titles).size, pages.length);
+});
+
+test('indexable pages link both versions with absolute URLs', () => {
+  for (const page of pages.filter((page) => !isErrorPage(page))) {
+    const html = read(page);
+    const path = page.replaceAll('\\', '/').replace(/^pt\//, '').replace(/index\.html$/, '');
+    const en = `https://[^/"]+/${path}`;
+    const pt = `https://[^/"]+/pt/${path}`;
+    assert.match(html, new RegExp(`rel="canonical" href="${isPortuguese(page) ? pt : en}"`), page);
+    assert.match(html, new RegExp(`hreflang="en" href="${en}"`), page);
+    assert.match(html, new RegExp(`hreflang="pt-BR" href="${pt}"`), page);
+    assert.match(html, new RegExp(`hreflang="x-default" href="${en}"`), page);
+  }
+});
+
+test('error pages are noindex and have no alternates', () => {
+  for (const page of pages.filter(isErrorPage)) {
+    const html = read(page);
+    assert.match(html, /<meta name="robots" content="noindex"/, page);
+    assert.doesNotMatch(html, /rel="(alternate|canonical)"/, page);
+  }
+});
+
+test('internal links and assets point to generated files', () => {
+  for (const page of pages) {
+    for (const [, url] of read(page).matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
+      const file = url!.endsWith('/') ? `${url}index.html` : url!;
+      assert.ok(existsSync(join(dist, file)), `${page} links to ${url}`);
+    }
+  }
+});
+
+test('the banner is on English pages only and hidden by default', () => {
+  for (const page of pages) {
+    const banner = read(page).match(/<section id="language-banner"[^>]*>/)?.[0];
+    if (isPortuguese(page)) assert.equal(banner, undefined, page);
+    else assert.match(banner ?? '', / hidden/, page);
+  }
+});

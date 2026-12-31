@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import LanguageBanner from '../components/LanguageBanner.astro';
+import { defaultLocale, htmlLang, locales, otherLocale, type Locale } from '../i18n/config.ts';
+import { localizePath } from '../i18n/paths.ts';
+import { useTranslations } from '../i18n/ui.ts';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** For error pages: kept out of search engines, and the switch leads to the home page. */
+  noindex?: boolean;
+}
+
+const { locale, title, description, noindex = false } = Astro.props;
+const t = useTranslations(locale);
+const path = noindex ? '/' : Astro.url.pathname;
+const alternatePath = localizePath(path, otherLocale(locale));
+const absoluteUrl = (target: Locale) => new URL(localizePath(path, target), Astro.site).href;
+---
+
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={absoluteUrl(locale)} />
+          {locales.map((target) => (
+            <link rel="alternate" hreflang={htmlLang[target]} href={absoluteUrl(target)} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={absoluteUrl(defaultLocale)} />
+        </>
+      )
+    }
+  </head>
+  <body class="bg-surface text-ink">
+    <div class="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
+      >
+        {t('a11y.skipToContent')}
+      </a>
+      <Header locale={locale} alternatePath={alternatePath} />
+      <main id="main" tabindex="-1" class="mx-auto w-full max-w-5xl grow px-4 py-16 sm:px-6 sm:py-24">
+        <slot />
+      </main>
+      <Footer locale={locale} />
+    </div>
+    {locale === 'en' && <LanguageBanner portuguesePath={alternatePath} />}
+  </body>
+</html>
