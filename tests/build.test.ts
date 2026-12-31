@@ -20,6 +20,10 @@ test('the expected pages exist', () => {
     'pt/projects/index.html',
     'projects/prompt-runner/index.html',
     'pt/projects/prompt-runner/index.html',
+    'about/index.html',
+    'pt/about/index.html',
+    'contact/index.html',
+    'pt/contact/index.html',
     '404.html',
     'pt/404.html',
   ]) {
@@ -123,4 +127,37 @@ test('the filter is hidden without JavaScript, and no project starts hidden', ()
     assert.match(read(page), /<div id="project-filter" class="[^"]*noscript:hidden/, page);
     assert.doesNotMatch(read(page), /<li[^>]* hidden/, page);
   }
+});
+
+test('every indexable page has its own sharing image of the right size', () => {
+  const images = pages.filter((page) => !isErrorPage(page)).map((page) => {
+    const html = read(page);
+    const image = html.match(/property="og:image" content="https:\/\/[^/"]+(\/[^"]+)"/)?.[1];
+    assert.ok(image, page);
+    const png = readFileSync(join(dist, image));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], image);
+    for (const tag of ['og:title', 'og:description', 'og:url', 'og:locale']) {
+      assert.match(html, new RegExp(`property="${tag}" content="[^"]+"`), `${page} ${tag}`);
+    }
+    return image;
+  });
+  assert.equal(new Set(images).size, images.length);
+});
+
+test('the sitemap lists every indexable page with its alternates, and robots.txt points to it', () => {
+  const sitemap = read('sitemap-0.xml');
+  const indexable = pages.filter((page) => !isErrorPage(page));
+  assert.equal(sitemap.match(/<loc>/g)?.length, indexable.length);
+  for (const page of indexable) {
+    const path = page.replaceAll('\\', '/').replace(/index\.html$/, '');
+    assert.match(sitemap, new RegExp(`<loc>https://[^/<]+/${path}</loc>`), page);
+  }
+  assert.equal(sitemap.match(/hreflang="pt-BR"/g)?.length, indexable.length);
+  assert.match(read('robots.txt'), /^Sitemap: https:\/\/.+\/sitemap-index\.xml$/m);
+});
+
+test('the certifications section only appears when there is one', () => {
+  const count = globSync('*.md', { cwd: join(dist, '../src/content/certifications') }).length;
+  assert.equal(/Certifications<\/h2>/.test(read('about/index.html')), count > 0);
+  assert.equal(/Certificações<\/h2>/.test(read('pt/about/index.html')), count > 0);
 });

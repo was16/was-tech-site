@@ -60,7 +60,7 @@ A project without a Portuguese file shows the English text with a notice. A Port
 - **Contact:** email, phone, Upwork, LinkedIn and GitHub.
 - **SEO:** sitemap with language alternates, robots.txt, and a generated Open Graph image per page.
 - **CI:** Lighthouse thresholds of 95 on mobile, run on every page type. The existing internal link test covers the new pages. External links are checked by hand, because LinkedIn and Upwork block automated requests.
-- **Launch:** Cloudflare Pages with a preview per pull request, and cookieless Web Analytics.
+- **Launch (postponed):** Cloudflare Pages with a preview per pull request, and cookieless Web Analytics. On 2026-12-31 the owner chose to add more projects before publishing. The rest of W4 does not depend on it.
 
 ## 5. Dependencies
 

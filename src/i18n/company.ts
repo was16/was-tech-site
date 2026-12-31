@@ -8,6 +8,8 @@ interface Company {
 
 export const upworkUrl = 'https://www.upwork.com/freelancers/~0117b575c541c57dda';
 
+export const telephoneUrl = (phone: string) => `tel:${phone.replace(/[^+\d]/g, '')}`;
+
 /** Company details shown in the footer. Missing values are left out of the page. */
 export const company: Company = {
   legalName: 'WAS Desenvolvimento e Consultoria em Tecnologia LTDA',
