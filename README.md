@@ -24,9 +24,13 @@ npm i && npm run dev
 | --- | --- |
 | `src/pages/`, `src/pages/pt/` | English and Portuguese routes; each file renders a shared view |
 | `src/views/` | One view per page, used by both languages |
+| `src/content/` | Services, with one Markdown file per language |
+| `src/assets/` | Images, optimised during the build |
 | `src/i18n/` | Interface texts, language settings and company details |
 | `src/layouts/`, `src/components/` | Page layout, header, footer and language controls |
 | `docs/` | Project brief and one spec per story |
+
+To add a service, create a file with the same name in `src/content/services/en/` and `src/content/services/pt/`. `stack` and `order` go only in the English one.
 
 To add a page, create its view, add one route file per language, and add a link in `src/i18n/navigation.ts`.
 

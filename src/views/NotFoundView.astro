@@ -18,11 +18,13 @@ const t = useTranslations(locale);
   description={t('notFound.description')}
   noindex
 >
-  <h1 class="text-4xl font-bold tracking-tight">{t('notFound.heading')}</h1>
-  <p class="mt-6 text-lg text-muted">{t('notFound.description')}</p>
-  <p class="mt-8">
-    <a href={localizePath('/', locale)} class="font-medium text-accent underline">
-      {t('notFound.backHome')}
-    </a>
-  </p>
+  <div class="page-width py-20 sm:py-28">
+    <h1 class="text-4xl font-bold tracking-tight">{t('notFound.heading')}</h1>
+    <p class="mt-6 text-lg text-muted">{t('notFound.description')}</p>
+    <p class="mt-8">
+      <a href={localizePath('/', locale)} class="font-medium text-accent underline">
+        {t('notFound.backHome')}
+      </a>
+    </p>
+  </div>
 </BaseLayout>
